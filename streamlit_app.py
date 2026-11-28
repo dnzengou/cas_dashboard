@@ -108,11 +108,69 @@ def inject_agent_metadata():
 
 
 inject_agent_metadata()
+
+
+# ---------------------------------------------------------------------------
+# Custom CSS — tighter layout, chip styling, accessible focus states
+# ---------------------------------------------------------------------------
+st.markdown(
+    """
+    <style>
+      .block-container { padding-top: 1.2rem; padding-bottom: 2rem; max-width: 1400px; }
+      h1 { margin-bottom: 0.1rem !important; }
+      .cas-chips { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0.4rem 0 1rem 0; }
+      .cas-chip {
+        display: inline-flex; align-items: center; gap: 0.35rem;
+        padding: 3px 10px; border-radius: 999px;
+        font-size: 0.78rem; font-weight: 500;
+        border: 1px solid rgba(255,255,255,0.08);
+        background: rgba(255,255,255,0.03);
+      }
+      .cas-chip.ok   { color:#2ecc71; border-color: rgba(46,204,113,0.35); }
+      .cas-chip.warn { color:#f1c40f; border-color: rgba(241,196,15,0.35); }
+      .cas-chip.idle { color:#95a5a6; }
+      [data-testid="stMetric"] {
+        background: rgba(255,255,255,0.02);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 10px; padding: 0.6rem 0.9rem;
+      }
+      .cas-footer { color:#6b7280; font-size:0.78rem; margin-top:0.5rem; }
+      button[kind="primary"] { font-weight: 600; }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 st.title("🛰️ " + APP_TITLE)
 st.caption(
     f"v{__version__} · open source · "
     f"[source]({REPO_URL}) · evidence-based · no telemetry"
 )
+
+
+# ---------------------------------------------------------------------------
+# Session-state status chips (shown above every page)
+# ---------------------------------------------------------------------------
+def render_status_chips():
+    has_traj = "traj_to_plot" in st.session_state
+    has_mc = st.session_state.get("mc_bundle") is not None
+    coal = st.session_state.get("coalitions", {})
+    has_dst = ("dst_fused" in st.session_state
+               and st.session_state["dst_fused"] != {FRAME: 1.0})
+    chips = [
+        ("Simulation",   "ok" if has_traj else "idle", "ready" if has_traj else "not run"),
+        ("Monte Carlo",  "ok" if has_mc   else "idle", "on"    if has_mc   else "off"),
+        ("Coalitions",   "ok" if coal     else "idle", f"{len(coal)} bloc(s)" if coal else "none"),
+        ("DST evidence", "ok" if has_dst  else "idle", "fused" if has_dst  else "vacuous"),
+    ]
+    html = '<div class="cas-chips">' + "".join(
+        f'<span class="cas-chip {level}">● {label}: {value}</span>'
+        for label, level, value in chips
+    ) + "</div>"
+    st.markdown(html, unsafe_allow_html=True)
+
+
+render_status_chips()
 
 
 # ---------------------------------------------------------------------------
@@ -233,24 +291,27 @@ PAGES = [
     "OSINT Monitor",
     "Scenario Persistence",
 ]
-page = st.sidebar.radio("Module", PAGES)
+if "nav" not in st.session_state:
+    st.session_state["nav"] = "🧭 Guided Tour"
+page = st.sidebar.radio("Module", PAGES, key="nav")
+
+
+def jump_to(target: str, button_label: str, help_: str | None = None):
+    """Render a button that navigates to another page via session state."""
+    if st.button(button_label, help=help_, use_container_width=True):
+        st.session_state["nav"] = target
+        st.rerun()
 
 
 # ---------------------------------------------------------------------------
 # Guided Tour / AI Companion — state-aware, rule-based
 # ---------------------------------------------------------------------------
 def guided_tour():
-    st.header("🧭 Guided Tour — Your CAS Dashboard Companion")
+    st.header("🧭 Guided Tour")
     st.markdown(
-        """
-Welcome. This is a geopolitical simulation sandbox. You will:
-1. **Configure a scenario** (coalitions + preset) from the sidebar.
-2. **Run a simulation** to generate trajectories.
-3. **Explore downstream modules** (ABM, DST, Market Impact, Networks).
-
-Everything the companion suggests below is based on your current state —
-no AI key or network call required.
-"""
+        "A geopolitical complex-adaptive-systems sandbox. "
+        "The companion below reads your session state — no AI key, no network calls — "
+        "and recommends the next best step."
     )
 
     has_traj = "traj_to_plot" in st.session_state
@@ -258,59 +319,81 @@ no AI key or network call required.
     has_dst = "dst_fused" in st.session_state and st.session_state["dst_fused"] != {FRAME: 1.0}
     coal = st.session_state.get("coalitions", {})
 
+    # Progress indicator: percent of the full loop completed
+    steps_done = sum([bool(has_traj), bool(has_mc), bool(coal), bool(has_dst)])
+    st.progress(steps_done / 4, text=f"{steps_done} / 4 workflow milestones")
+
+    # Next-step card with a real jump-to-page button
     st.subheader("Next best step")
     if not has_traj:
         st.info(
-            "**Start here → Simulation Engine.** You have no trajectory yet. "
-            "Pick a scenario in the sidebar, then Run Simulation. 200–300 steps is a good default."
+            "**Start on Simulation Engine.** You have no trajectory yet. "
+            "Pick a scenario in the sidebar, then Run Simulation (200–300 steps is a good default)."
         )
+        jump_to("Simulation Engine", "→ Open Simulation Engine")
     elif not has_mc:
         st.info(
-            "You ran a single trajectory — good. **Enable Monte Carlo** (checkbox in "
-            "Simulation Engine, ~30 runs) to see uncertainty bands and feed Evolutionary Winners."
+            "You ran a single trajectory — good. **Enable Monte Carlo** (~30 runs) "
+            "to see uncertainty bands and feed Evolutionary Winners."
         )
+        jump_to("Simulation Engine", "→ Re-open Simulation Engine")
     elif not has_dst:
         st.info(
-            "**Inject some evidence → OSINT Monitor** or **DST Fusion**. Market Impact "
-            "and downstream proxies will update as soon as you fuse one observation."
+            "**Inject some evidence.** OSINT Monitor has one-click mock events; "
+            "DST Fusion lets you enter custom mass. Market Impact updates immediately."
         )
+        c1, c2 = st.columns(2)
+        with c1:
+            jump_to("OSINT Monitor", "→ Open OSINT Monitor")
+        with c2:
+            jump_to("DST Fusion", "→ Open DST Fusion")
     else:
         st.success(
-            "You have a simulated world and fused evidence. **Open Market Impact** to "
-            "see the proxies, or **Network Control** to find the smallest set of actors "
-            "that drive the system."
+            "You have a simulated world and fused evidence. "
+            "**Open Market Impact** for proxy indicators, or **Network Control** for "
+            "the smallest set of actors that drive the system."
         )
+        c1, c2, c3 = st.columns(3)
+        with c1:
+            jump_to("Market Impact", "→ Market Impact")
+        with c2:
+            jump_to("Network Control", "→ Network Control")
+        with c3:
+            jump_to("Evolutionary Winners", "→ Evolutionary Winners")
 
-    st.subheader("Where you are")
-    cols = st.columns(4)
-    cols[0].metric("Simulation", "ready" if has_traj else "not run")
-    cols[1].metric("Monte Carlo", "yes" if has_mc else "no")
-    cols[2].metric("Coalitions", len(coal))
-    cols[3].metric("DST evidence", "fused" if has_dst else "none")
-
-    with st.expander("What each module does (plain English)"):
-        st.markdown(
-            """
-- **Simulation Engine** — 4 players (US, Iran, Russia, China) pick strategies over time. You set payoffs, confidence in intelligence, and learning rate.
-- **Coalition Visualization** — see who's grouped with whom and how strongly links are weighted.
-- **ABM Visualization** — micro-level animated view of imitation spreading.
-- **Evolutionary Winners** — needs Monte Carlo. Which strategy *fixates* across many runs?
-- **DST Fusion** — combine uncertain evidence (Dempster-Shafer belief functions).
-- **Info-Gap** — how much can we be wrong about parameters and still accept the outcome?
-- **Network Control** — PageRank, betweenness, and the Liu-Slotine *minimum driver nodes*.
-- **Market Impact** — proxy indicators (oil, industry, defense, trade) driven by fused evidence.
-- **OSINT Monitor** — one-click evidence injection (insurance withdrawal, LNG shock, etc.).
-- **Scenario Persistence** — save and reload scenario JSON.
-"""
-        )
+    # Quick-access tiles
+    st.subheader("Modules at a glance")
+    tiles = [
+        ("Simulation Engine", "🎛️", "4-player evolutionary game"),
+        ("Coalition Visualization", "🕸️", "directed-graph view of blocs"),
+        ("ABM Visualization", "🐝", "micro-level imitation animation"),
+        ("Evolutionary Winners", "🏁", "fixation across MC runs"),
+        ("DST Fusion", "🧩", "Dempster-Shafer belief fusion"),
+        ("Info-Gap", "🛡️", "robustness to α-uncertainty"),
+        ("Network Control", "🔗", "PageRank, betweenness, drivers"),
+        ("Market Impact", "📈", "oil / industry / trade proxies"),
+        ("OSINT Monitor", "📡", "one-click evidence injection"),
+        ("Scenario Persistence", "💾", "save and reload scenarios"),
+    ]
+    rows = [tiles[i:i + 2] for i in range(0, len(tiles), 2)]
+    for row in rows:
+        cols = st.columns(len(row))
+        for col, (name, icon, desc) in zip(cols, row):
+            with col:
+                st.markdown(f"**{icon} {name}**  \n<span style='color:#9ca3af;font-size:0.85rem;'>{desc}</span>",
+                            unsafe_allow_html=True)
+                jump_to(name, f"Open {name}", help_=desc)
 
     with st.expander("Trust & provenance"):
         st.markdown(
             f"""
 - Version **{__version__}** — [source on GitHub]({REPO_URL})
 - MIT licensed, no telemetry, runs locally
-- Payoff/coalition presets are illustrative, not predictive
+- Payoff / coalition presets are illustrative, not predictive
 - All math is exposed in `core.py` and covered by `pytest tests/`
+- JSON-LD `SoftwareApplication` schema, `llms.txt`, `agents.json`, and
+  `.well-known/ai-plugin.json` are published so AI agents can describe
+  this app correctly when asked.
 """
         )
 
@@ -359,6 +442,8 @@ def simulation_engine():
     confidence = st.slider(
         "Belief confidence", 0.0, 1.0,
         st.session_state.get("confidence_override", 0.8), 0.05,
+        help="How much each player trusts their perception of opponents' strategy. "
+             "1.0 = perfect intelligence. 0.0 = uniform prior.",
     )
 
     def default_C(n):
@@ -389,13 +474,21 @@ def simulation_engine():
                     idx += 1
 
     st.subheader("Dynamics & Utility")
-    method = st.selectbox("Update rule", ["smoothed_best_response", "replicator"])
-    eta = st.slider("Learning rate η", 0.01, 0.5, 0.15, 0.01)
-    beta_param = st.slider("Logit sensitivity β", 0.5, 10.0, 3.0, 0.5)
+    method = st.selectbox(
+        "Update rule", ["smoothed_best_response", "replicator"],
+        help="Smoothed best response: stochastic logit choice. "
+             "Replicator: strategies above the average grow in share.",
+    )
+    eta = st.slider("Learning rate η", 0.01, 0.5, 0.15, 0.01,
+                    help="How much the mix moves each step. Higher = faster but jittery.")
+    beta_param = st.slider("Logit sensitivity β", 0.5, 10.0, 3.0, 0.5,
+                           help="Higher = closer to pure best response; lower = more exploration.")
     gamma = st.slider("Utility curvature γ", 0.25, 1.5,
-                      st.session_state.get("gamma_override", 0.85), 0.05)
+                      st.session_state.get("gamma_override", 0.85), 0.05,
+                      help="<1 = diminishing sensitivity (Kahneman-Tversky style).")
     lam = st.slider("Loss aversion λ", 1.0, 3.0,
-                    st.session_state.get("loss_aversion_override", 1.5), 0.1)
+                    st.session_state.get("loss_aversion_override", 1.5), 0.1,
+                    help="1 = symmetric gains/losses. >1 = losses weigh more.")
     dyn = DynamicParams(method=method, eta=eta, beta=beta_param)
     util = {p: UtilityParams(gamma=gamma, lambda_loss=lam) for p in PLAYERS}
 
@@ -764,17 +857,41 @@ def network_control_page():
 def market_impact_page():
     st.header("Market Impact — Proxy Model")
     fused = st.session_state.get("dst_fused")
+    if fused is None or fused == {FRAME: 1.0}:
+        st.info(
+            "No evidence fused yet — showing baseline. Inject an event in **OSINT Monitor** "
+            "or set mass in **DST Fusion** to see proxies respond."
+        )
     p = market_proxies(fused)
+
+    # Compute baseline for deltas
+    base = market_proxies(None)
+
+    def delta(curr, baseline, fmt="{:+.2f}"):
+        d = curr - baseline
+        if abs(d) < 1e-6:
+            return None
+        return fmt.format(d)
+
     c = st.columns(5)
-    c[0].metric("Oil (USD)", f"{p['oil_price']:.1f}")
-    c[1].metric("Industry stress", f"{p['industry_stress']:.2f}")
-    c[2].metric("Defense pressure", f"{p['defense_pressure']:.2f}")
-    c[3].metric("Space launch ×", f"{p['launch_multiplier']:.2f}")
-    c[4].metric("Trade-war P", f"{p['trade_war_prob']:.2f}")
-    st.caption(
-        "Proxies are illustrative, not predictive. They respond to fused DST "
-        "evidence from the OSINT and DST Fusion modules."
-    )
+    c[0].metric("Oil (USD)", f"{p['oil_price']:.1f}", delta(p['oil_price'], base['oil_price'], "{:+.1f}"))
+    c[1].metric("Industry stress (0-3)", f"{p['industry_stress']:.2f}", delta(p['industry_stress'], base['industry_stress']))
+    c[2].metric("Defense pressure", f"{p['defense_pressure']:.2f}", delta(p['defense_pressure'], base['defense_pressure']))
+    c[3].metric("Space launch ×", f"{p['launch_multiplier']:.2f}", delta(p['launch_multiplier'], base['launch_multiplier']))
+    c[4].metric("Trade-war probability", f"{p['trade_war_prob']:.2f}", delta(p['trade_war_prob'], base['trade_war_prob']))
+
+    with st.expander("How these are computed"):
+        st.markdown(
+            """
+- **Oil** = 70 + 35·m({sustained}) + 15·m({managed}) − 10·m({rapid})
+- **Industry stress** = clip(oil/100 · 2, 0, 3)
+- **Defense pressure** = industry/2 + oil/100
+- **Space launch ×** = 1 + oil/200
+- **Trade-war P** = clip(0.3 + industry · 0.2, 0, 1)
+
+Proxies are illustrative, not predictive.
+"""
+        )
 
 
 # ---------------------------------------------------------------------------
