@@ -1,0 +1,49 @@
+# Unified CAS Simulation Dashboard
+
+> Open-source geopolitical complex-adaptive-systems simulator combining
+> evolutionary game theory, coalition dynamics, agent-based modeling,
+> Dempster-Shafer evidence fusion, info-gap robustness, network
+> controllability, and market-impact proxies in one Streamlit app.
+
+The app helps analysts and researchers stress-test geopolitical scenarios
+(energy stress, maritime chokepoints, coalition shifts) with transparent,
+auditable math. Every function is in `core.py` and covered by `pytest`.
+
+## Project
+
+- **Repo:** https://github.com/dnzengou/cas_dashboard
+- **License:** MIT
+- **Status:** v1.0.0, production build
+- **Maintainer:** Désiré N. Nzengou (Desired Solutions)
+- **Entrypoint:** `streamlit run streamlit_app.py`
+
+## What it does
+
+- 4-player evolutionary game (US, Iran, Russia, China) with mixed strategies
+- Temporal coalition dynamics α(t), β(t)
+- Monte-Carlo ensemble with uncertainty bands
+- Agent-based micro-simulation of imitation
+- Dempster-Shafer belief/plausibility fusion
+- Info-gap robustness curves
+- Network controllability via Liu-Slotine minimum driver nodes
+- PageRank / betweenness centralities
+- Market-impact proxies (oil, industry, defense, trade, space launch)
+- Scenario save/load (SQLite + JSON fallback)
+
+## What it is NOT
+
+- Not a forecast. Proxies are illustrative, not predictive.
+- Not a trading signal.
+- No telemetry, no accounts, no cloud dependencies.
+
+## Who it is for
+
+- Policy analysts stress-testing scenarios
+- CAS / complexity researchers
+- Red-team / strategic-planning exercises
+- Teaching evolutionary game theory and DST
+
+## Sibling projects
+
+- [agent-seo](https://github.com/dnzengou/agent-seo) — AI-agent-facing SEO toolkit
+- [geo-agent](https://github.com/dnzengou/geo-agent) — GEO (Generative Engine Optimization)
