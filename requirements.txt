@@ -6,7 +6,9 @@ networkx>=3.1
 pyvis>=0.3.2
 pytest>=7.4
 
-# Optional — enables the LLM companion in the Guided Tour.
-# Remove this line and set no ANTHROPIC_API_KEY to disable; the heuristic
-# steward continues to work either way.
+# Optional — any ONE of these enables the LLM companion. Resolution is
+# cheapest-first: DeepSeek → Groq → OpenRouter → Ollama → Together →
+# Fireworks → OpenAI → Anthropic. Without any key, the heuristic steward
+# still works and no network calls are made.
+openai>=1.40
 anthropic>=0.40

@@ -404,9 +404,12 @@ def guided_tour():
 - JSON-LD `SoftwareApplication` schema, `llms.txt`, `agents.json`, and
   `.well-known/ai-plugin.json` are published so AI agents can describe
   this app correctly when asked.
-- The LLM companion (optional) runs on Claude Haiku via your own API key
-  and only sends your question + a four-line session-state summary — no
-  payoffs, coalitions, or scenario data leaves the app.
+- The LLM companion is optional and provider-agnostic. Set any one of
+  `DEEPSEEK_API_KEY` (cheapest, ~$0.0003/question), `GROQ_API_KEY`,
+  `OPENROUTER_API_KEY`, `OLLAMA_HOST`, `OPENAI_API_KEY`, or
+  `ANTHROPIC_API_KEY`; cheapest-first wins. Only your question + a
+  four-line session-state summary is sent — no payoffs, coalitions, or
+  scenario data leaves the app.
 """
         )
 

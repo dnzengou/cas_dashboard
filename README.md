@@ -23,6 +23,25 @@ streamlit run streamlit_app.py
 
 Open http://localhost:8501 and start on the **🧭 Guided Tour** page — it reads your session state and recommends your next step.
 
+### Deploy
+
+See [docs/DEPLOY.md](./docs/DEPLOY.md). Streamlit Community Cloud is free, zero-config, and ships in ~2 minutes.
+
+### Optional LLM companion
+
+Set any one of these env vars and the Guided Tour grows a Q&A panel. Cheapest-first resolution, so pick whichever you already have:
+
+| Provider | Env var | Rough cost per question |
+|---|---|---|
+| DeepSeek | `DEEPSEEK_API_KEY` | ~$0.0003 |
+| Groq | `GROQ_API_KEY` | free tier |
+| OpenRouter | `OPENROUTER_API_KEY` | varies |
+| Ollama (local) | `OLLAMA_HOST` | $0 |
+| OpenAI | `OPENAI_API_KEY` | ~$0.001 |
+| Anthropic | `ANTHROPIC_API_KEY` | ~$0.001 |
+
+Without a key, the state-aware heuristic steward still works and no network calls are made.
+
 ## Modules
 
 | Module | What you get |
