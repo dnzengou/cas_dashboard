@@ -40,6 +40,7 @@ from core import (
     parse_mass,
     update_mix,
 )
+from companion import render_in_streamlit as render_companion
 
 try:
     from pyvis.network import Network
@@ -384,6 +385,15 @@ def guided_tour():
                             unsafe_allow_html=True)
                 jump_to(name, f"Open {name}", help_=desc)
 
+    # Optional LLM companion
+    state_summary = [
+        f"Simulation has run: {has_traj}",
+        f"Monte Carlo on: {has_mc}",
+        f"Coalitions configured: {len(coal)}",
+        f"DST evidence fused: {has_dst}",
+    ]
+    render_companion(st, state_summary)
+
     with st.expander("Trust & provenance"):
         st.markdown(
             f"""
@@ -394,6 +404,9 @@ def guided_tour():
 - JSON-LD `SoftwareApplication` schema, `llms.txt`, `agents.json`, and
   `.well-known/ai-plugin.json` are published so AI agents can describe
   this app correctly when asked.
+- The LLM companion (optional) runs on Claude Haiku via your own API key
+  and only sends your question + a four-line session-state summary — no
+  payoffs, coalitions, or scenario data leaves the app.
 """
         )
 

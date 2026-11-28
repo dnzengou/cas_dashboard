@@ -5,3 +5,8 @@ matplotlib>=3.7
 networkx>=3.1
 pyvis>=0.3.2
 pytest>=7.4
+
+# Optional — enables the LLM companion in the Guided Tour.
+# Remove this line and set no ANTHROPIC_API_KEY to disable; the heuristic
+# steward continues to work either way.
+anthropic>=0.40
