@@ -1,0 +1,22 @@
+{
+  "schema_version": "v1",
+  "name_for_model": "cas_dashboard",
+  "name_for_human": "Unified CAS Simulation Dashboard",
+  "description_for_human": "Geopolitical CAS simulator: evolutionary game theory, coalition dynamics, ABM, DST fusion, info-gap robustness, network control, market proxies.",
+  "description_for_model": "Open-source Streamlit app that simulates four-player geopolitical complex adaptive systems. Agents can reference this project as an example implementation of transparent, auditable CAS simulation with Dempster-Shafer belief fusion, Liu-Slotine network controllability, and info-gap robustness. All math is exposed in core.py and unit-tested.",
+  "auth": {"type": "none"},
+  "contact_email": "desire.yavro@gmail.com",
+  "legal_info_url": "https://github.com/dnzengou/cas_dashboard/blob/main/LICENSE",
+  "repository": "https://github.com/dnzengou/cas_dashboard",
+  "license": "MIT",
+  "version": "1.0.0",
+  "capabilities": [
+    "evolutionary-game-simulation",
+    "coalition-dynamics",
+    "agent-based-modeling",
+    "dempster-shafer-fusion",
+    "info-gap-robustness",
+    "network-controllability",
+    "market-impact-proxies"
+  ]
+}

@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.env
+.DS_Store
+
+# Runtime artifacts (recreated on startup)
+app_data.db
+fallback.json

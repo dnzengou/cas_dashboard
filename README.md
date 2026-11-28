@@ -1,383 +1,96 @@
-Below is a **complete, production‑quality `README.md`** for your CAS Dashboard application.
+# Unified CAS Simulation Dashboard
 
-This documentation contains:
+> Open-source geopolitical complex-adaptive-systems simulator — evolutionary game theory, coalition dynamics, agent-based modeling, Dempster–Shafer evidence fusion, info-gap robustness, network controllability, and market-impact proxies, in one Streamlit app.
 
-*   Clear setup instructions
-*   How to run the app
-*   Module‑by‑module explanations
-*   Example workflow
-*   Screenshots placeholders
-*   Testing instructions
-*   Deployment instructions
+[![CI](https://github.com/dnzengou/cas_dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/dnzengou/cas_dashboard/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](#requirements)
 
-No factual claims from web search are needed → **no citations included**.
+![Dashboard home](./cas_dashboard_hmpg.png)
 
-***
+## Why it exists
 
-# 📘 **README.md — Unified CAS Simulation Dashboard**
+Policy analysts, red teams, and researchers need a sandbox where they can push geopolitical scenarios through transparent math — not a black-box forecast. This app exposes every formula (`core.py`), every test (`tests/`), and every assumption (Guided Tour + User Guide), so results are *auditable* rather than *authoritative*.
 
-## 🛰️ Overview
-
-The **Unified CAS Simulation Dashboard** is an integrated analytical platform combining:
-
-*   **Evolutionary Game Theory (CAS Engine)**
-*   **Temporal Coalition Dynamics** (α(t), β(t))
-*   **Agent‑Based Modeling (ABM)**
-*   **DST Evidence Fusion**
-*   **Info‑Gap Robustness Analysis**
-*   **Network Controllability Mapping**
-*   **Market Impact Proxies**
-*   **OSINT Event Injection**
-*   **Scenario Loader + Scenario Persistence**
-
-The dashboard allows analysts to simulate multi‑player geopolitical competition, explore coalition dynamics, visualize emergent behavior, run robustness checks, and study influence networks — all inside a single Streamlit application.
-
-***
-
-# 🚀 Features
-
-### ✔ CAS Engine (4‑player, multi‑strategy)
-
-Dynamic evolutionary simulation with:
-
-*   Nonlinear utilities
-*   Misperception matrices
-*   Influence weights
-*   Temporal coalitions (α(t), β(t))
-*   Monte‑Carlo ensemble simulation
-
-### ✔ Scenario Loader (Option A)
-
-Pre‑configured scenarios automatically adjust:
-
-*   Payoffs
-*   Confidence
-*   Loss aversion
-*   Coalition presets
-
-### ✔ Coalition Visualization (PyVis)
-
-Interactive network‑layout visualization of coalitions.
-
-### ✔ ABM Simulation
-
-Agent‑based dynamic visualization showing:
-
-*   Diffusion
-*   Interaction
-*   Imitation
-*   Strategy clustering
-
-### ✔ Evolutionary Winners
-
-Monte‑Carlo fixation analysis showing:
-
-*   Dominant strategies
-*   Extinction patterns
-*   Coalition dominance indices
-
-### ✔ Dempster‑Shafer DST Fusion
-
-*   Slider‑based evidence input
-*   JSON mass input
-*   Belief/Plausibility tables
-
-### ✔ Info‑Gap Robustness
-
-*   α‑curve robustness analysis
-*   KPI‑driven satisficing threshold
-
-### ✔ Network Controllability
-
-*   Directed graph editor
-*   PageRank & Betweenness
-*   Minimum driver nodes
-
-### ✔ Market‑Impact Proxy Model
-
-*   Energy
-*   Industrial stress
-*   Defense pressure
-*   Space economics
-*   Trade‑war probability
-
-### ✔ OSINT Monitor
-
-*   Inject events
-*   Fuse LNG shock
-*   Perturb CAS payoff matrices
-
-### ✔ Scenario Persistence
-
-Save and load model states via SQLite.
-
-***
-
-# 📦 **Installation**
-
-### 1. Clone or download the project
-
-    git clone <your repo URL>
-    cd cas_dashboard_project
-
-### 2. Install dependencies
-
-    pip install -r requirements.txt
-
-**requirements.txt** should include:
-
-    streamlit
-    numpy
-    pandas
-    matplotlib
-    networkx
-    pyvis
-
-(Optionally also `pytest` for unit tests)
-
-***
-
-# ▶️ **Running the Dashboard**
-
-From the project directory, run:
+## Quick start
 
 ```bash
-streamlit run app_main.py
+git clone https://github.com/dnzengou/cas_dashboard
+cd cas_dashboard
+pip install -r requirements.txt
+streamlit run streamlit_app.py
 ```
 
-Then open your browser:
+Open http://localhost:8501 and start on the **🧭 Guided Tour** page — it reads your session state and recommends your next step.
 
-    http://localhost:8501
+## Modules
 
-If Streamlit doesn’t auto‑open, visit it manually.
+| Module | What you get |
+|---|---|
+| 🧭 Guided Tour | Context-aware steward that tells you the next best step |
+| Simulation Engine | 4-player evolutionary game, Monte-Carlo, temporal coalitions |
+| Coalition Visualization | PyVis directed graph with β(t) weight multipliers |
+| ABM Visualization | Micro-level imitation animation on the final mix |
+| Evolutionary Winners | Fixation counts + coalition dominance across MC runs |
+| DST Fusion | Dempster-Shafer combine via sliders or JSON |
+| Info-Gap | α-robustness curve for any KPI threshold |
+| Network Control | PageRank, betweenness, Liu-Slotine minimum driver nodes |
+| Market Impact | Proxy indicators driven by fused DST mass |
+| OSINT Monitor | One-click mock evidence injection + LNG shock |
+| Scenario Persistence | Save/load via SQLite + JSON fallback |
 
-***
+## Testing
 
-# 🕹️ **How to Use the Dashboard**
+```bash
+pip install pytest
+pytest -q tests/
+```
 
-## 🔹 1. Simulation Engine
+Tests import from `core.py` (not the Streamlit app) so they run with no UI side effects. CI runs on push and PR against Python 3.11 and 3.12.
 
-Navigate to:
+## Architecture
 
-**Module → Simulation Engine**
+```
+cas_dashboard/
+├── core.py                 # pure math — importable, tested
+├── streamlit_app.py        # UI shell — routes, pages, sidebar
+├── tests/                  # pytest suite over core.py
+├── requirements.txt
+├── llms.txt                # agent-facing project description
+├── agents.json             # machine-readable capability manifest
+├── .well-known/
+│   └── ai-plugin.json      # ChatGPT/AI-agent plugin descriptor
+└── .github/workflows/ci.yml
+```
 
-Configure:
+Nothing in `core.py` touches Streamlit — it can be reused from a notebook, a FastAPI service, or another frontend without carrying UI dependencies.
 
-*   Payoff matrices
-*   C‑matrices (misperception)
-*   Influence weights
-*   Dynamics (replicator / logit response)
-*   Utility curvature & loss‑aversion
-*   Time horizon
-*   Monte‑Carlo options
+## For AI agents / GEO
 
-Click **Run Simulation**.
+This project is designed to be *citable*. See:
 
-This populates:
+- [`llms.txt`](./llms.txt) — plain-English brief for LLMs
+- [`agents.json`](./agents.json) — capability manifest
+- [`.well-known/ai-plugin.json`](./.well-known/ai-plugin.json) — plugin descriptor
+- JSON-LD `SoftwareApplication` schema is injected into every page
 
-*   `traj_to_plot`
-*   `mc_bundle`
+Companion tools in the same stack:
 
-These power ABM and evolutionary modules.
+- [agent-seo](https://github.com/dnzengou/agent-seo) — AI-agent-facing SEO toolkit
+- [geo-agent](https://github.com/dnzengou/geo-agent) — Generative Engine Optimization
 
-***
+## Requirements
 
-## 🔹 2. Load a Scenario Preset
+- Python ≥ 3.11
+- See [`requirements.txt`](./requirements.txt)
+- Optional: `pyvis` is used for the coalition graph. If it's missing, that page shows a helpful message and the rest of the app still runs.
 
-Each scenario auto‑sets:
+## What this is NOT
 
-*   Payoff shifts
-*   Confidence
-*   Loss aversion
-*   Coalition presets
+- Not a forecasting engine. Proxies are illustrative, not predictive.
+- Not a trading signal.
+- No telemetry. No accounts. No cloud dependencies.
 
-Use in sidebar:
-**Scenario Loader → Apply Scenario**
+## License
 
-***
-
-## 🔹 3. Coalition Visualization
-
-Shows:
-
-*   Coalition structure
-*   Influence graph (modified by β(t))
-*   Actor node colors
-
-Requires `pyvis` installed.
-
-***
-
-## 🔹 4. ABM Visualization
-
-Simulates micro‑agents:
-
-*   Moving
-*   Interacting
-*   Imitating strategies
-
-Reveals emergent macro‑patterns.
-
-Requires that the Simulation Engine has run.
-
-***
-
-## 🔹 5. Evolutionary Winners
-
-Shows:
-
-*   Strategy fixation
-*   Strategy extinction
-*   Coalition dominance patterns
-
-Requires Monte‑Carlo simulation.
-
-***
-
-## 🔹 6. DST Fusion
-
-Supports:
-
-*   Slider input
-*   JSON input
-
-Displays:
-
-*   Belief
-*   Plausibility
-
-Used by Market Impact module.
-
-***
-
-## 🔹 7. Info‑Gap
-
-Analyzes:
-
-*   KPI behaviour vs α
-*   Acceptance probability vs threshold
-
-Shows robustness radius.
-
-***
-
-## 🔹 8. Network Control
-
-Allows you to:
-
-*   Edit a directed geopolitical network
-*   Compute PageRank
-*   Compute betweenness
-*   Compute minimum driver nodes
-
-***
-
-## 🔹 9. Market Impact
-
-Uses fused DST mass to infer approximate:
-
-*   Oil price proxy
-*   Industrial stress index
-*   Defense pressure
-*   Space launch cost multiplier
-*   Trade‑war probability
-
-***
-
-## 🔹 10. OSINT Monitor
-
-Lets you:
-
-*   Inject predefined events
-*   Fuse LNG shock
-*   Perturb CAS payoff matrices
-
-Useful for scenario exploration.
-
-***
-
-## 🔹 11. Scenario Persistence
-
-Allows:
-
-*   Saving scenario JSON
-*   Loading previous scenarios
-
-Stores data in:
-
-*   SQLite (`app_data.db`)
-*   JSON fallback (`fallback.json`)
-
-***
-
-# 🧪 **Running Unit Tests**
-
-Make sure `pytest` is installed:
-
-    pip install pytest
-
-Then run:
-
-    pytest tests/
-
-Included tests check:
-
-*   CAS core functions
-*   DST parsing + fusion
-*   Coalition weight adjustment
-*   Network controllability
-
-***
-
-# 🧯 **Resetting Simulation State**
-
-Inside the Simulation Engine:
-
-Click:
-
-    🔄 Reset Simulation State
-
-This clears:
-
-*   Payoffs
-*   C‑matrices
-*   Weights
-*   Trajectories
-*   MC data
-
-***
-
-# 📁 Directory Structure
-
-    cas_dashboard_project/
-    │
-    ├── app_main.py
-    ├── requirements.txt
-    ├── tests/
-    │   ├── test_cas_engine.py
-    │   ├── test_dst.py
-    │   ├── test_coalitions.py
-    │   └── test_networks.py
-    └── (optional additional modules)
-
-***
-
-# 📬 Support
-
-If you need:
-
-*   Architecture refactor
-*   GPU‑accelerated Monte‑Carlo
-*   Integration with live market feeds
-*   Scenario‑based policy brief generation
-*   Deployment on Streamlit Cloud or Vercel
-
-Just ask — I'm here to help.
-
-***
-
-# 🎉 **README.md generated successfully**
-
-If you’d like a **PDF manual**, **API documentation**, or a **diagram-heavy version**, just say:
-
-**“Generate documentation pack.”**
+MIT — see [LICENSE](./LICENSE). Contributions welcome via PR.
